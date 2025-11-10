@@ -32,14 +32,16 @@ export default function ProductDetailPage() {
 
   const fetchProductDetails = async () => {
     try {
-      const [productRes, reviewsRes, inventoryRes] = await Promise.all([
+      // Only fetch product and reviews (inventory not needed for display)
+      const [productRes, reviewsRes] = await Promise.all([
         productAPI.getProduct(params.id as string),
-        reviewAPI.getReviews(params.id as string),
-        inventoryAPI.getInventory(params.id as string),
+        reviewAPI.getReviews(params.id as string).catch(() => ({ data: [] })), // Reviews optional
       ]);
       setProduct(productRes.data);
-      setReviews(reviewsRes.data);
-      setInventory(inventoryRes.data);
+      setReviews(reviewsRes.data || []);
+      
+      // Inventory will show product.stock
+      setInventory({ available: productRes.data.stock || 0 });
     } catch (error) {
       toast.error('Failed to load product');
     } finally {
