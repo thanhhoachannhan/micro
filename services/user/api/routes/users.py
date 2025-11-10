@@ -22,7 +22,11 @@ async def get_user_profile(user_id: str, db: AsyncSession = Depends(get_db)):
     profile = result.scalar_one_or_none()
     
     if not profile:
-        raise HTTPException(status_code=404, detail="Profile not found")
+        # Auto-create empty profile if not exists
+        profile = UserProfile(user_id=user_id)
+        db.add(profile)
+        await db.commit()
+        await db.refresh(profile)
     
     return UserProfileResponse(
         user_id=str(profile.user_id),
