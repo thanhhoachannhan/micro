@@ -10,11 +10,23 @@
 
 ### Task 1.1: Setup Development Environment
 - [ ] Install Docker & Docker Compose
-- [ ] Install Python 3.11+
+- [ ] **Install UV** (Python package manager)
+  ```bash
+  # Linux/macOS
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  
+  # Windows
+  powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+  ```
+- [ ] Install Python 3.11+ (via UV)
+  ```bash
+  uv python install 3.11
+  ```
 - [ ] Install PostgreSQL client
 - [ ] Install Redis client
 - [ ] Setup IDE (VSCode/PyCharm)
 - [ ] Install Git
+- [ ] **Read**: [Python Environment Setup](../docs/12-python-environment-setup.md)
 
 ### Task 1.2: Create Project Structure
 - [ ] Create root project folder
@@ -59,7 +71,11 @@
 - [ ] Create common/resilience/circuit_breaker.py
 - [ ] Create common/storage/minio_client.py
 - [ ] Create common/tracing/tracer.py
-- [ ] Create common/requirements.txt
+- [ ] **Create common/pyproject.toml** (UV config)
+  ```bash
+  cd common
+  uv init
+  ```
 
 ### Task 2.2: Implement & Test Common Library
 - [ ] Implement Redis client với async support
@@ -78,12 +94,23 @@
 
 ### Task 3.1: Setup Auth Service
 - [ ] Create services/auth/ folder
-- [ ] Create Dockerfile
-- [ ] Create requirements.txt
+- [ ] **Initialize với UV**:
+  ```bash
+  cd services/auth
+  uv init
+  uv python pin 3.11
+  ```
+- [ ] Create Dockerfile (với UV - see docs/11)
+- [ ] Create pyproject.toml (UV dependencies)
 - [ ] Create main.py (FastAPI app)
 - [ ] Create core/config.py
 - [ ] Setup Alembic for migrations
 - [ ] Create .env.example
+- [ ] **Install dependencies**:
+  ```bash
+  uv add fastapi uvicorn sqlalchemy asyncpg alembic pyjwt
+  uv add --dev pytest pytest-asyncio black flake8
+  ```
 
 ### Task 3.2: Database Models
 - [ ] Create models/user.py
@@ -560,4 +587,37 @@ If you encounter issues:
 **Good luck with implementation! 🚀**
 
 **Estimated Timeline**: 3-6 months for full implementation (depending on team size)
+
+---
+
+## 💡 Quick Reference
+
+### UV Commands (Most Used)
+```bash
+# Setup
+uv init                          # Initialize project
+uv python install 3.11           # Install Python
+uv sync --all-extras             # Install all dependencies
+
+# Development
+uv run uvicorn main:app --reload # Run FastAPI
+uv run pytest                    # Run tests
+uv run black .                   # Format code
+uv run flake8 .                  # Lint code
+
+# Dependencies
+uv add package-name              # Add dependency
+uv add --dev pytest              # Add dev dependency
+uv lock --upgrade                # Update dependencies
+```
+
+### Documentation References
+- **UV Setup**: [docs/12-python-environment-setup.md](../docs/12-python-environment-setup.md)
+- **Project Structure**: [docs/11-project-structure.md](../docs/11-project-structure.md)
+- **Architecture**: [docs/02-architecture-overview.md](../docs/02-architecture-overview.md)
+
+### Fast Links
+- UV Documentation: https://docs.astral.sh/uv/
+- FastAPI Documentation: https://fastapi.tiangolo.com/
+- SQLAlchemy 2.0: https://docs.sqlalchemy.org/en/20/
 

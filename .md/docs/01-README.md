@@ -246,7 +246,7 @@
   - Tests
 - Shared common library
 - Utility scripts
-- Requirements & Dockerfile
+- Dockerfile với UV
 
 **Includes:**
 - ✅ Complete project scaffolding
@@ -254,6 +254,30 @@
 - ✅ Common library (logging, caching, messaging, metrics, tracing)
 - ✅ Development setup guide
 - ✅ Getting started commands
+
+---
+
+### 12. [Python Environment Setup](./12-python-environment-setup.md) ⚡ **NEW!**
+**Environment & Dependency Management với UV**
+- Tại sao dùng UV (10-100x faster than pip!)
+- Installation guide (Linux, macOS, Windows)
+- Python version management
+- Project setup với pyproject.toml
+- Dependency management (add, remove, update)
+- Virtual environment management
+- Development workflow
+- Docker integration với UV
+- CI/CD integration (GitHub Actions)
+- Monorepo setup (optional)
+- Migration từ pip/poetry
+- Best practices
+
+**Why UV:**
+- ⚡ 10-100x nhanh hơn pip
+- 🔒 Deterministic lock file (giống poetry)
+- 🐍 Python version management built-in
+- 📦 Zero config, compatible với pip
+- 🚀 Perfect cho microservices
 
 ---
 
@@ -298,7 +322,7 @@
 
 ```bash
 # Bắt đầu với các file theo thứ tự:
-01-README.md              # ← Bạn đang đây
+01-README.md                        # ← Bạn đang đây
 02-architecture-overview.md
 03-microservices-breakdown.md
 04-inter-service-communication.md
@@ -309,6 +333,7 @@
 09-deployment.md
 10-testing-strategy.md
 11-project-structure.md
+12-python-environment-setup.md      # ⚡ NEW - UV setup
 
 # Sau đó sang implementation:
 ../tasks/00-TASKS-INDEX.md
@@ -316,6 +341,7 @@
 
 ### Setup Development (Sau khi đọc docs)
 
+**Option 1: Docker Compose (Full Stack)**
 ```bash
 # 1. Clone repository (giả định)
 git clone https://github.com/yourorg/ecommerce-microservices.git
@@ -335,6 +361,34 @@ docker-compose up -d
 # Kibana: http://localhost:5601
 # Grafana: http://localhost:3000 (admin/admin123)
 # Jaeger: http://localhost:16686
+```
+
+**Option 2: Local Development với UV (Recommended)**
+```bash
+# 1. Install UV
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 2. Clone repository
+git clone https://github.com/yourorg/ecommerce-microservices.git
+cd ecommerce-microservices
+
+# 3. Start infrastructure only (không start services)
+docker-compose up -d postgres-* redis rabbitmq minio
+
+# 4. Setup một service (vd: order service)
+cd services/order
+
+# 5. Install Python & dependencies
+uv python install 3.11
+uv sync --all-extras
+
+# 6. Run database migrations
+uv run alembic upgrade head
+
+# 7. Start development server
+uv run uvicorn main:app --reload --port 8004
+
+# 8. Develop với hot reload! ⚡
 ```
 
 ---
@@ -433,6 +487,7 @@ docker-compose up -d
 | 09 | Deployment | 09-deployment.md | ✅ Complete | 100% |
 | 10 | Testing | 10-testing-strategy.md | ✅ Complete | 100% |
 | 11 | Structure | 11-project-structure.md | ✅ Complete | 100% |
+| 12 | Python/UV ⚡ | 12-python-environment-setup.md | ✅ Complete | 100% |
 
 ---
 
@@ -487,13 +542,14 @@ docker-compose up -d
 ## 📞 Support & Contribution
 
 ### Development Workflow
-1. Read documentation thoroughly (files 01-11)
-2. Review implementation tasks (../tasks/00-TASKS-INDEX.md)
-3. Follow coding standards (PEP 8)
-4. Write tests (aim for >80% coverage)
-5. Run linters before commit
-6. Create PR with clear description
-7. Ensure CI passes
+1. Read documentation thoroughly (files 01-12)
+2. **Setup UV** for dependency management (file 12)
+3. Review implementation tasks (../tasks/00-TASKS-INDEX.md)
+4. Follow coding standards (PEP 8)
+5. Write tests (aim for >80% coverage)
+6. Run linters before commit (`uv run black . && uv run flake8`)
+7. Create PR with clear description
+8. Ensure CI passes
 
 ### Code Standards
 - **Formatting**: black

@@ -143,12 +143,15 @@ services/order/                 # Example: Order Service
 ├── consumers/                  # Event consumers
 │   ├── __init__.py
 │   └── payment_consumer.py
-├── .env                        # Environment variables
-├── .env.example
+├── .python-version             # Python version (3.11)
+├── .venv/                      # Virtual environment (gitignore)
+├── .env                        # Environment variables (gitignore)
+├── .env.example                # Environment template
 ├── alembic.ini                 # Alembic configuration
 ├── Dockerfile                  # Docker image
 ├── main.py                     # FastAPI application entry
-├── requirements.txt            # Python dependencies
+├── pyproject.toml              # Dependencies & config (UV/Poetry)
+├── uv.lock                     # Lock file (deterministic installs)
 └── README.md
 ```
 
@@ -823,71 +826,139 @@ async def get_db_session():
             await session.close()
 ```
 
-### 3.10. Requirements (requirements.txt)
+### 3.10. Dependencies (pyproject.toml)
 
-```txt
-# services/order/requirements.txt
-# FastAPI
-fastapi==0.104.1
-uvicorn[standard]==0.24.0
-python-multipart==0.0.6
+**Recommended: Use UV for dependency management** (see [Python Environment Setup](./12-python-environment-setup.md))
 
-# Database
-sqlalchemy==2.0.23
-asyncpg==0.29.0
-alembic==1.12.1
+```toml
+# services/order/pyproject.toml
+[project]
+name = "order-service"
+version = "0.1.0"
+description = "Order management microservice"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # FastAPI
+    "fastapi>=0.104.1",
+    "uvicorn[standard]>=0.24.0",
+    "python-multipart>=0.0.6",
+    
+    # Database
+    "sqlalchemy>=2.0.23",
+    "asyncpg>=0.29.0",
+    "alembic>=1.12.1",
+    
+    # Redis & Message Queue
+    "redis[hiredis]>=5.0.1",
+    "pika>=1.3.2",
+    
+    # Authentication
+    "pyjwt>=2.8.0",
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    
+    # Validation
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "email-validator>=2.1.0",
+    
+    # HTTP Client
+    "httpx>=0.25.2",
+    
+    # gRPC
+    "grpcio>=1.60.0",
+    "grpcio-tools>=1.60.0",
+    
+    # Observability
+    "opentelemetry-api>=1.21.0",
+    "opentelemetry-sdk>=1.21.0",
+    "opentelemetry-instrumentation-fastapi>=0.42b0",
+    "opentelemetry-instrumentation-httpx>=0.42b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.42b0",
+    "opentelemetry-instrumentation-redis>=0.42b0",
+    "opentelemetry-exporter-jaeger>=1.21.0",
+    "prometheus-client>=0.19.0",
+    
+    # Utilities
+    "python-dotenv>=1.0.0",
+]
 
-# Redis
-redis[hiredis]==5.0.1
+[project.optional-dependencies]
+dev = [
+    # Testing
+    "pytest>=7.4.3",
+    "pytest-asyncio>=0.21.1",
+    "pytest-cov>=4.1.0",
+    "pytest-mock>=3.12.0",
+    
+    # Linting & Formatting
+    "black>=23.12.0",
+    "flake8>=6.1.0",
+    "mypy>=1.7.1",
+    "isort>=5.13.2",
+]
 
-# Message Queue
-pika==1.3.2
+[tool.uv]
+dev-dependencies = [
+    "pytest>=7.4.3",
+    "pytest-asyncio>=0.21.1",
+    "pytest-cov>=4.1.0",
+    "pytest-mock>=3.12.0",
+    "black>=23.12.0",
+    "flake8>=6.1.0",
+    "mypy>=1.7.1",
+    "isort>=5.13.2",
+]
 
-# Authentication
-PyJWT==2.8.0
-python-jose[cryptography]==3.3.0
-passlib[bcrypt]==1.7.4
+[tool.black]
+line-length = 100
+target-version = ['py311']
 
-# Validation
-pydantic==2.5.0
-pydantic-settings==2.1.0
-email-validator==2.1.0
+[tool.isort]
+profile = "black"
+line_length = 100
 
-# HTTP Client
-httpx==0.25.2
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
 
-# gRPC
-grpcio==1.60.0
-grpcio-tools==1.60.0
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --cov=. --cov-report=term-missing"
 
-# Observability
-opentelemetry-api==1.21.0
-opentelemetry-sdk==1.21.0
-opentelemetry-instrumentation-fastapi==0.42b0
-opentelemetry-instrumentation-httpx==0.42b0
-opentelemetry-instrumentation-sqlalchemy==0.42b0
-opentelemetry-instrumentation-redis==0.42b0
-opentelemetry-exporter-jaeger==1.21.0
-prometheus-client==0.19.0
-
-# Utilities
-python-dotenv==1.0.0
-
-# Testing
-pytest==7.4.3
-pytest-asyncio==0.21.1
-pytest-cov==4.1.0
-pytest-mock==3.12.0
-httpx==0.25.2
-
-# Linting & Formatting
-black==23.12.0
-flake8==6.1.0
-mypy==1.7.1
-isort==5.13.2
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 ```
 
-### 3.11. Dockerfile
+**UV Commands:**
+```bash
+# Install dependencies
+uv sync
+
+# Install with dev dependencies
+uv sync --all-extras
+
+# Add new dependency
+uv add package-name
+
+# Add dev dependency
+uv add --dev pytest
+
+# Run application
+uv run uvicorn main:app --reload
+
+# Run tests
+uv run pytest
+```
+
+### 3.11. Dockerfile (with UV)
+
+**Option 1: Simple Dockerfile with UV**
 
 ```dockerfile
 # services/order/Dockerfile
@@ -902,11 +973,19 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements
-COPY requirements.txt .
+# Install uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
-# Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+# Set environment variables
+ENV UV_SYSTEM_PYTHON=1
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+# Copy dependency files
+COPY pyproject.toml uv.lock ./
+
+# Install dependencies (production only, no dev)
+RUN uv sync --frozen --no-dev
 
 # Copy application code
 COPY . .
@@ -923,8 +1002,71 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD curl -f http://localhost:8004/health || exit 1
 
 # Run migrations and start server
+CMD ["sh", "-c", "alembic upgrade head && uv run uvicorn main:app --host 0.0.0.0 --port 8004"]
+```
+
+**Option 2: Multi-stage Build (Optimized - Recommended)**
+
+```dockerfile
+# services/order/Dockerfile.optimized
+# Stage 1: Builder
+FROM python:3.11-slim AS builder
+
+WORKDIR /app
+
+# Install uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+# Copy dependency files
+COPY pyproject.toml uv.lock ./
+
+# Create venv and install dependencies
+RUN uv venv /app/.venv
+ENV PATH="/app/.venv/bin:$PATH"
+RUN uv sync --frozen --no-dev
+
+# Stage 2: Runtime
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    postgresql-client \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy venv from builder
+COPY --from=builder /app/.venv /app/.venv
+
+# Copy application code
+COPY . .
+
+# Set PATH
+ENV PATH="/app/.venv/bin:$PATH"
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+# Create non-root user
+RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
+USER appuser
+
+# Expose ports
+EXPOSE 8004 50054
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD curl -f http://localhost:8004/health || exit 1
+
+# Run migrations and start server
 CMD ["sh", "-c", "alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port 8004"]
 ```
+
+**Benefits of UV in Docker:**
+- ⚡ 10x faster build times
+- 🔒 Deterministic builds (uv.lock)
+- 📦 Smaller image size (multi-stage)
+- 🚀 Better caching layers
 
 ---
 
