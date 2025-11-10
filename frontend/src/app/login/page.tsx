@@ -39,7 +39,16 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       const response = await authAPI.login(data);
-      const { access_token, user } = response.data;
+      const { access_token } = response.data;
+      
+      // Decode JWT to get user info (or fetch from /me endpoint)
+      const tokenPayload = JSON.parse(atob(access_token.split('.')[1]));
+      const user = {
+        id: tokenPayload.user_id,
+        email: tokenPayload.email,
+        username: tokenPayload.username,
+        is_active: true,
+      };
       
       setAuth(user, access_token);
       toast.success('Login successful!');

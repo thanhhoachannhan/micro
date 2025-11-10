@@ -4,6 +4,7 @@
  */
 
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 interface CartItem {
   product_id: string;
@@ -22,7 +23,8 @@ interface CartState {
   clearCart: () => void;
 }
 
-export const useCartStore = create<CartState>((set) => ({
+export const useCartStore = create<CartState>()(
+  persist((set) => ({
   items: [],
   total: 0,
   
@@ -73,5 +75,7 @@ export const useCartStore = create<CartState>((set) => ({
     }),
   
   clearCart: () => set({ items: [], total: 0 }),
+}), {
+  name: 'cart-storage',
 }));
 
