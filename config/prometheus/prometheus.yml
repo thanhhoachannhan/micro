@@ -1,0 +1,19 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'microservices'
+    environment: 'development'
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Microservices will be added here as they are implemented
+  # Example:
+  # - job_name: 'auth-service'
+  #   static_configs:
+  #     - targets: ['auth-service:8001']
+  #   metrics_path: '/metrics'
+

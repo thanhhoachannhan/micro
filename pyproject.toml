@@ -1,0 +1,33 @@
+# Root pyproject.toml - Development tools only
+# Each service has its own independent pyproject.toml
+
+[project]
+name = "ecommerce-microservices-dev"
+version = "0.1.0"
+description = "Development tools for E-Commerce microservices"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pytest>=7.4.3",
+    "pytest-asyncio>=0.21.1",
+    "pytest-cov>=4.1.0",
+    "black>=23.12.0",
+    "flake8>=6.1.0",
+    "mypy>=1.7.1",
+]
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
+
+[tool.isort]
+profile = "black"
+line-length = 100
+
+[tool.mypy]
+python_version = "3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["services", "common", "e2e"]
+python_files = ["test_*.py"]
+addopts = "-v"
