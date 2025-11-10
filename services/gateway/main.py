@@ -46,11 +46,9 @@ async def gateway(request: Request, path: str):
     # Find matching service
     for route_prefix, service_url in ROUTES.items():
         if full_path.startswith(route_prefix):
-            # Strip prefix and forward remaining path
-            remaining_path = full_path[len(route_prefix):]
-            if not remaining_path:
-                remaining_path = "/"
-            return await proxy_request(request, service_url, remaining_path)
+            # Forward FULL PATH (don't strip prefix)
+            # Services already have /api/* routes
+            return await proxy_request(request, service_url, full_path)
     
     return {"error": "Service not found"}, 404
 
