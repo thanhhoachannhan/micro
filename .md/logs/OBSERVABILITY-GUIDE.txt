@@ -1,0 +1,119 @@
+
+
+╔══════════════════════════════════════════════════════════════════╗
+║                                                                  ║
+║         ��� HƯỚNG DẪN SỬ DỤNG OBSERVABILITY STACK ���              ║
+║                                                                  ║
+╚══════════════════════════════════════════════════════════════════╝
+
+��� MỤC ĐÍCH:
+════════════════════════════════════════════════════════════════════
+  Monitor và debug hệ thống microservices
+
+��� TÀI LIỆU CHI TIẾT:
+════════════════════════════════════════════════════════════════════
+  File: .md/docs/17-observability-guide.md
+  
+  Nội dung:
+    1. Prometheus - Thu thập metrics (số liệu)
+    2. Grafana - Tạo dashboards đẹp
+    3. Logs - Debug issues
+    4. ELK Stack - Centralized logging
+    5. Thực hành - Use cases thực tế
+    6. Custom metrics - Tạo metrics riêng
+
+��� BẮT ĐẦU NHANH:
+════════════════════════════════════════════════════════════════════
+
+  1️⃣  PROMETHEUS (Metrics):
+     URL: http://localhost:9090
+     
+     Làm gì?
+       → Status → Targets: Xem services nào UP/DOWN
+       → Graph: Query metrics
+       
+     Queries hay:
+       process_resident_memory_bytes       # Memory usage
+       rate(process_cpu_seconds_total[5m]) # CPU usage
+       up{job=~".*-service"}             # Service health
+
+  2️⃣  GRAFANA (Dashboards):
+     URL: http://localhost:3001
+     Login: admin / admin123
+     
+     Làm gì?
+       → Create → Dashboard: Tạo dashboard mới
+       → Import: Import dashboards có sẵn
+       
+     Dashboards phổ biến:
+       ID 1860 - Node Exporter
+       ID 893  - FastAPI metrics
+
+  3️⃣  LOGS (Debug):
+     Terminal commands:
+     
+     # Xem realtime
+     tail -f logs/order.log
+     tail -f logs/inventory.log
+     
+     # Search errors
+     grep ERROR logs/*.log
+     
+     # Search specific order
+     grep ORD-123456 logs/order.log
+
+  4️⃣  KIBANA (ELK Stack):
+     URL: http://localhost:5601
+     
+     Làm gì?
+       → Analytics → Discover: Xem tất cả logs
+       → Search: level: "ERROR"
+       → Filter by service_name
+
+��� DEMO SCRIPT:
+════════════════════════════════════════════════════════════════════
+  File: scripts/demo_observability.py
+  
+  Chạy:
+    python scripts/demo_observability.py
+  
+  Sẽ tạo:
+    ✅ Traffic để thấy metrics trong Prometheus
+    ✅ Events để thấy trong logs
+    ✅ Orders để thấy RabbitMQ events
+
+�� USE CASES THỰC TẾ:
+════════════════════════════════════════════════════════════════════
+
+  ��� Use Case 1: User báo "Không đặt được order"
+     → Check Prometheus targets (service DOWN?)
+     → Check logs: grep ERROR logs/order.log
+     → Check dependencies (DB, RabbitMQ)
+  
+  ��� Use Case 2: Service chậm
+     → Check Grafana CPU/Memory charts
+     → Check Prometheus: rate(http_requests_total[5m])
+     → Check logs for slow queries
+  
+  ��� Use Case 3: RabbitMQ không consume
+     → Check RabbitMQ UI: http://localhost:15672
+     → Check logs: grep RabbitMQ logs/inventory.log
+     → Verify consumers connected
+
+��� HỌC TIẾP:
+════════════════════════════════════════════════════════════════════
+  
+  1. Đọc guide đầy đủ: .md/docs/17-observability-guide.md
+  2. Chạy demo: python scripts/demo_observability.py
+  3. Thực hành tạo Grafana dashboards
+  4. Học PromQL (Prometheus Query Language)
+
+════════════════════════════════════════════════════════════════════
+��� TIP: Mở 4 tabs cùng lúc để monitor toàn diện!
+   Tab 1: Prometheus (http://localhost:9090)
+   Tab 2: Grafana (http://localhost:3001)
+   Tab 3: RabbitMQ (http://localhost:15672)
+   Tab 4: Terminal (tail -f logs/*.log)
+════════════════════════════════════════════════════════════════════
+
+

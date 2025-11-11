@@ -7,6 +7,7 @@ from core.config import settings
 from database import init_db
 from api.routes import reviews, health
 from common.logging import setup_logging
+from common.metrics.metrics import create_metrics_endpoint
 
 logger = setup_logging(settings.SERVICE_NAME, settings.LOG_LEVEL)
 
@@ -18,4 +19,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Review Service", lifespan=lifespan)
 app.include_router(health.router, tags=["Health"])
 app.include_router(reviews.router, prefix="/api/reviews", tags=["Reviews"])
+
+# Add Prometheus metrics
+app.get("/metrics", tags=["Monitoring"])(create_metrics_endpoint())
 

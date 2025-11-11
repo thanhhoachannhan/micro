@@ -1,0 +1,24 @@
+
+
+�� TEST SCRIPT:
+════════════════════════════════════════════════════════════════════
+  File: scripts/test_rest_rabbitmq.py
+  
+  Usage:
+    python scripts/test_rest_rabbitmq.py
+  
+  Tests:
+    ✅ REST API (Gateway → All Services)
+    ✅ Authentication (Register + Login)
+    ✅ Product CRUD
+    ✅ Order Creation (triggers RabbitMQ events)
+    ✅ RabbitMQ Consumption (Inventory + Notification)
+
+��� DOCUMENTATION:
+════════════════════════════════════════════════════════════════════
+  .md/logs/GRPC-REMOVED.md
+  
+��� HỆ THỐNG ĐƠN GIẢN HƠN, DỄ QUẢN LÝ HƠN!
+════════════════════════════════════════════════════════════════════
+
+

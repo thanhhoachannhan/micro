@@ -12,6 +12,7 @@ from core.config import settings
 from database import init_db
 from api.routes import users, health
 from common.logging import setup_logging
+from common.metrics.metrics import create_metrics_endpoint
 
 logger = setup_logging(settings.SERVICE_NAME, settings.LOG_LEVEL)
 
@@ -43,6 +44,9 @@ app.add_middleware(
 
 app.include_router(health.router, tags=["Health"])
 app.include_router(users.router, prefix="/api/users", tags=["Users"])
+
+# Add Prometheus metrics
+app.get("/metrics", tags=["Monitoring"])(create_metrics_endpoint())
 
 
 if __name__ == "__main__":

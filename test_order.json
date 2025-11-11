@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "product_id": "348de1ca-99f7-46ba-aa2b-6773376a5849",
+      "quantity": 1,
+      "unit_price": 299.99
+    }
+  ],
+  "shipping_address": {
+    "recipient_name": "RabbitMQ Test User",
+    "phone": "123456789",
+    "address_line1": "Event Test Street",
+    "city": "Event City",
+    "country": "Vietnam"
+  },
+  "payment_method": "CREDIT_CARD"
+}
+

@@ -31,3 +31,10 @@ python_version = "3.11"
 testpaths = ["services", "common", "e2e"]
 python_files = ["test_*.py"]
 addopts = "-v"
+
+[dependency-groups]
+dev = [
+    "grpcio>=1.76.0",
+    "grpcio-tools>=1.76.0",
+    "protobuf>=6.33.0",
+]

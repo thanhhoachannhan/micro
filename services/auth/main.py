@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import sys
 import os
+import asyncio
 
 # Add parent directories to path for imports
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
@@ -17,6 +18,7 @@ from core.config import settings
 from database import init_db
 from api.routes import auth, health
 from common.logging import setup_logging
+from common.metrics.metrics import create_metrics_endpoint
 
 # Setup logging
 logger = setup_logging(settings.SERVICE_NAME, settings.LOG_LEVEL)
@@ -60,6 +62,9 @@ app.add_middleware(
 # Include routers
 app.include_router(health.router, tags=["Health"])
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
+
+# Add Prometheus metrics endpoint
+app.get("/metrics", tags=["Monitoring"])(create_metrics_endpoint())
 
 
 @app.get("/")

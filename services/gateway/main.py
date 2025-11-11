@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 from core.config import settings
 from core.proxy import proxy_request
 from common.logging import setup_logging
+from common.metrics.metrics import create_metrics_endpoint
 
 logger = setup_logging(settings.SERVICE_NAME, settings.LOG_LEVEL)
 
@@ -37,6 +38,9 @@ ROUTES = {
 @app.get("/health")
 async def health():
     return {"status": "healthy", "service": "api-gateway"}
+
+# Add Prometheus metrics endpoint
+app.get("/metrics")(create_metrics_endpoint())
 
 @app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])
 async def gateway(request: Request, path: str):
